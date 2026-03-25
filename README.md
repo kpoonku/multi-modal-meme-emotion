@@ -2,92 +2,178 @@
 
 ## Project Overview
 
-This project aims to predict the emotional and sentiment attributes of memes by leveraging **text captions** and **image data**. The goal is to demonstrate how multi-modal machine learning can combine different data sources for better understanding of complex emotional expressions.
+This project predicts the emotional and sentiment attributes of memes using both **text captions** and **image data**. The objective is to demonstrate how multi-modal machine learning can combine visual and textual information to better understand complex emotional expressions.
+
+---
 
 ## Dataset
 
-* Number of samples: 6992 memes
-* Key columns:
+- **Number of samples:** 6992 memes  
+- **Key columns:**
+  - `image_name`: Meme image filename
+  - `text_ocr`: OCR-extracted text from the image
+  - `text_corrected`: Corrected meme caption text
+  - `humour`, `sarcasm`, `offensive`, `motivational`: Meme attributes
+  - `overall_sentiment`: Target label (`positive`, `neutral`, `negative`, `very_positive`)
 
-  * `image_name`: Filename of the meme image
-  * `text_ocr`: OCR extracted text from image
-  * `text_corrected`: Corrected text captions
-  * `humour`, `sarcasm`, `offensive`, `motivational`: Meme attributes
-  * `overall_sentiment`: Target label (positive, neutral, negative, very_positive)
+**Dataset source:** Kaggle — *Memotion Dataset 7k*
 
-Dataset source: Kaggle **Emotion in Memes** dataset
+---
 
 ## Methodology
 
-1. **Data Cleaning**
+### 1. Data Cleaning
+- Removed unnecessary columns and duplicate rows  
+- Filled missing text values using `text_corrected`, with fallback to `text_ocr`  
+- Standardized text (lowercase)  
 
-   * Removed unnecessary columns and duplicates
-   * Filled missing text values using `text_corrected` or `text_ocr`
-   * Standardized text to lowercase
+---
 
-2. **Exploratory Data Analysis (EDA)**
+### 2. Exploratory Data Analysis (EDA)
+- Distribution analysis of:
+  - `overall_sentiment`
+  - `humour`, `sarcasm`  
+- Text features:
+  - Text length
+  - Word count  
+- Top 20 most frequent words  
+- Image features:
+  - Width, height, aspect ratio  
+- Random image visualization  
 
-   * Target variable distribution analysis (`overall_sentiment`, `humour`, `sarcasm`)
-   * Text-based features: text length, word count
-   * Top 20 most common words in captions
-   * Image-based features: width, height, aspect ratio
-   * Random sample images for visual inspection
+---
 
-3. **Feature Engineering**
+### 3. Feature Engineering
+- Text features:
+  - Character length
+  - Word count  
+- TF-IDF vectorization (baseline)  
+- Image metadata extraction  
 
-   * Created numerical features from text (length, word count)
-   * TF-IDF vectorization for text
+---
 
-4. **Baseline Model**
+## Models Implemented
 
-   * Logistic Regression on TF-IDF text features
-   * Train-test split (80-20) with stratification
-   * Evaluation metrics: Accuracy, Classification Report, Confusion Matrix
+### 🔹 1. Baseline Model (Text Only)
+📄 Notebook: `notebooks/01_logistic_regression_baseline.ipynb`
 
-5. **Future Work**
+- TF-IDF + Logistic Regression  
+- Stratified train-test split (80/20)  
+- Evaluation:
+  - Accuracy
+  - Classification report
+  - Confusion matrix  
 
-   * Add CNN for image feature extraction
-   * Add LSTM / Transformer for text sequence modeling
-   * Combine text and image features for multi-modal deep learning
+---
+
+### 🔹 2. Multi-Modal Deep Learning Model
+📄 Notebook: `notebooks/02_cnn_lstm_multimodal.ipynb`
+
+- CNN (EfficientNet) for image feature extraction  
+- LSTM for text sequence modeling  
+- Feature fusion (image + text)  
+- Regularization:
+  - Dropout  
+  - L2 regularization  
+  - Learning rate tuning  
+- Training visualization:
+  - Accuracy vs Epochs  
+  - Loss vs Epochs  
+
+---
 
 ## Results
 
-* Text-only Logistic Regression baseline achieved reasonable accuracy
-* Certain text features and common words are predictive of sentiment
-* Image features provide additional context for future models
+| Model | Features Used | Accuracy (Approx.) | Behavior |
+|------|-------------|------------------|---------|
+| Logistic Regression | Text (TF-IDF) | ~65–68% | Strong baseline |
+| CNN + LSTM (Initial) | Image + Text | ~40–45% | Overfitting observed |
+| CNN + LSTM (Final Tuned) | Image + Text | ~44–45% | Stable and generalizable |
+
+---
 
 ## Key Findings
 
-* Dataset moderately imbalanced; most memes are positive or very_positive
-* Text length and word count vary widely
-* Common words like "funny", "challenge" frequently appear in memes
-* Random image samples show diverse meme formats and styles
+- Dataset is moderately imbalanced (more positive samples)  
+- Text features are highly predictive of sentiment  
+- Image features add contextual information but require further tuning  
+- Regularization significantly reduced overfitting  
+- Model performance plateaued, indicating scope for advanced architectures  
+
+---
+
+## Conclusion
+
+This project demonstrates the effectiveness of **multi-modal learning** for meme emotion detection. Initial deep learning models showed overfitting, which was mitigated through dropout, L2 regularization, and learning rate tuning.
+
+The final CNN + LSTM model achieved stable performance and successfully integrated both text and image features. While the text-only baseline remains competitive, the multimodal approach provides a strong foundation for future improvements.
+
+### Future Improvements
+- Use **BERT / Transformer models** for text  
+- Fine-tune CNN layers for better image representation  
+- Apply advanced feature fusion techniques  
+- Add explainability (Grad-CAM, attention visualization)  
+
+---
 
 ## Notebook
 
-The Jupyter notebook `multimodal_emotion_capstone.ipynb` contains all code for:
+Run notebooks in sequence:
 
-* Data loading and cleaning
-* EDA and feature engineering
-* Text and image visualization
-* Baseline model training and evaluation
-* Saving cleaned dataset
+- `notebooks/01_logistic_regression_baseline.ipynb`
+- `notebooks/02_cnn_lstm_multimodal.ipynb`
+
+These notebooks include:
+- preprocessing
+- exploratory data analysis
+- baseline modeling
+- multi-modal deep learning
+- training visualization
+- evaluation 
+
+---
 
 ## How to Run
 
-1. Place images in `../images/`
-2. Place raw CSV in `../data/raw/labels.csv`
-3. Run the notebook cells sequentially in Jupyter Notebook or JupyterLab
-4. The cleaned dataset will be saved to `../data/processed/cleaned_memes.csv`
+1. Place images in:
+
+images/
+
+
+2. Place dataset in:
+
+data/raw/labels.csv
+
+
+3. Run notebooks:
+
+notebooks/01_logistic_regression_baseline.ipynb
+notebooks/02_cnn_lstm_multimodal.ipynb
+
+
+4. The cleaned dataset will be saved to 
+
+data/processed/cleaned_memes.csv
+
+
+---
 
 ## Portfolio Highlights
 
-* Multi-modal dataset handling (text + images)
-* Visual EDA and interpretable plots
-* Baseline machine learning model with clear evaluation
-* Ready for extension to deep learning models
+- Multi-modal machine learning (text + images)  
+- End-to-end pipeline: EDA → modeling → evaluation  
+- Baseline vs deep learning comparison  
+- Overfitting detection and correction  
+- Training visualization and interpretation  
+
+---
 
 ## References
 
-* Kaggle Dataset: [Memotion Dataset 7k](https://www.kaggle.com/datasets/williamscott701/memotion-dataset-7k)
-# multi-modal-meme-emotion
+- Kaggle Dataset: https://www.kaggle.com/datasets/williamscott701/memotion-dataset-7k  
+
+---
+
+## Repository
+
+**multi-modal-meme-emotion**
